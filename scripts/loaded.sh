@@ -12,10 +12,10 @@
 set -ef
 . "$(dirname "$0")/common.sh"
 payload=$(cat)
-hrr_have jq || exit 0
-session=$(printf '%s' "$payload" | hrr_json_get session_id)
+rr_have jq || exit 0
+session=$(printf '%s' "$payload" | rr_json_get session_id)
 [ -n "$session" ] || exit 0
-log=$(hrr_log_file "$session") || exit 0
+log=$(rr_log_file "$session") || exit 0
 printf '%s' "$payload" \
   | jq -c --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '. + {ts: $ts}' \
   >> "$log" 2>/dev/null || :

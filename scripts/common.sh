@@ -6,21 +6,21 @@
 # (anthropics/claude-code#88565). These helpers reproduce the matcher so the
 # PostToolUse hook can deliver what the harness skipped.
 
-HRR_MAX_INJECT_CHARS=24000   # one tool call must not flood the context
-HRR_MAX_RULES_PER_CALL=6
+RR_MAX_INJECT_CHARS=24000   # one tool call must not flood the context
+RR_MAX_RULES_PER_CALL=6
 
-hrr_have() { command -v "$1" >/dev/null 2>&1; }
+rr_have() { command -v "$1" >/dev/null 2>&1; }
 
-hrr_json_get() { jq -r --arg k "$1" '.[$k] // empty' 2>/dev/null; }
+rr_json_get() { jq -r --arg k "$1" '.[$k] // empty' 2>/dev/null; }
 
-# Per-session scratch. Mirrors herdr-hunk-review: prefer the harness-provided
+# Per-session scratch. Prefer the harness-provided
 # data dir, fall back to a stable home path so a session started outside the
 # hook context still finds its own ledger. Never guesses a third location.
-hrr_state_dir() {
+rr_state_dir() {
   session=$1
   [ -n "$session" ] || return 1
   root=${CLAUDE_PLUGIN_DATA:-}
-  [ -n "$root" ] || root="$HOME/.claude/herdr-rule-reach"
+  [ -n "$root" ] || root="$HOME/.claude/rule-reach"
   dir="$root/sessions/$(printf '%s' "$session" | tr -cd 'A-Za-z0-9_-')"
   mkdir -p "$dir" 2>/dev/null || return 1
   printf '%s' "$dir"
@@ -28,7 +28,7 @@ hrr_state_dir() {
 
 # The directory whose `.claude/rules` governs this command. Claude Code resolves
 # project rules from the project root, so walk up rather than assuming cwd is it.
-hrr_project_root() {
+rr_project_root() {
   d=$1
   [ -n "$d" ] || return 1
   while [ "$d" != "/" ] && [ -n "$d" ]; do
@@ -40,7 +40,7 @@ hrr_project_root() {
 
 # Collapse `.`, `..` and repeated slashes without realpath, which is not present
 # on every macOS this has to run on.
-hrr_normalize() {
+rr_normalize() {
   printf '%s' "$1" | awk '{
     n = split($0, part, "/"); out = ""
     for (i = 1; i <= n; i++) {
@@ -58,7 +58,7 @@ hrr_normalize() {
 #   **/   any number of leading directories, or none
 #   **    anything, slashes included
 #   *     anything but a slash
-hrr_glob_ere() {
+rr_glob_ere() {
   printf '%s' "$1" | awk '{
     s = $0; out = ""; i = 1; n = length(s)
     while (i <= n) {
@@ -76,7 +76,7 @@ hrr_glob_ere() {
 
 # The globs a rule declares, one per line. Accepts both frontmatter forms:
 # a YAML list, and the inline `paths: a/**, b/**` that issue #16853 used.
-hrr_rule_globs() {
+rr_rule_globs() {
   awk '
     NR == 1 && $0 != "---" { exit }
     NR == 1 { inside = 1; next }
@@ -96,7 +96,7 @@ hrr_rule_globs() {
 
 # Everything after the closing `---`. The harness strips frontmatter before it
 # shows a rule to the model, so this matches what a native injection looks like.
-hrr_rule_body() {
+rr_rule_body() {
   awk '
     NR == 1 && $0 == "---" { fm = 1; next }
     fm == 1 && $0 == "---" { fm = 2; next }
@@ -107,7 +107,7 @@ hrr_rule_body() {
 
 # Path-like tokens in a shell command, made relative to the project root.
 # Deliberately generous: a token that is not a real path simply matches no glob.
-hrr_command_paths() {
+rr_command_paths() {
   cmd=$1; cwd=$2; root=$3
   printf '%s' "$cmd" \
     | tr -c 'A-Za-z0-9_./@+-' '\n' \
@@ -119,7 +119,7 @@ hrr_command_paths() {
           /*) abs=$tok ;;
            *) abs="$cwd/$tok" ;;
         esac
-        abs=$(hrr_normalize "$abs")
+        abs=$(rr_normalize "$abs")
         case $abs in
           "$root"/*) printf '%s\n' "${abs#"$root"/}" ;;
         esac
@@ -129,20 +129,20 @@ hrr_command_paths() {
 # Every glob a rule declares, joined into one anchored ERE. One alternation
 # means one grep, which keeps the match out of a pipeline subshell where its
 # exit status would be lost.
-hrr_rule_ere() {
-  hrr_rule_globs "$1" | while IFS= read -r g; do
+rr_rule_ere() {
+  rr_rule_globs "$1" | while IFS= read -r g; do
     [ -n "$g" ] || continue
-    hrr_glob_ere "$g"
+    rr_glob_ere "$g"
   done | awk '{ if (NR > 1) printf "|"; printf "%s", $0 } END { if (NR) print "" }'
 }
 
 # The instructions log is the instrument, so it must outlive the session that
 # wrote it. The ledger is scratch and dies with the session; this does not.
-hrr_log_file() {
+rr_log_file() {
   session=$(printf '%s' "$1" | tr -cd 'A-Za-z0-9_-')
   [ -n "$session" ] || return 1
   root=${CLAUDE_PLUGIN_DATA:-}
-  [ -n "$root" ] || root="$HOME/.claude/herdr-rule-reach"
+  [ -n "$root" ] || root="$HOME/.claude/rule-reach"
   mkdir -p "$root/logs" 2>/dev/null || return 1
   printf '%s/logs/%s.jsonl' "$root" "$session"
 }

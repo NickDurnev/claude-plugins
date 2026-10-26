@@ -7,9 +7,9 @@
 set -ef
 . "$(dirname "$0")/common.sh"
 payload=$(cat)
-hrr_have jq || exit 0
-session=$(printf '%s' "$payload" | hrr_json_get session_id)
-root=${CLAUDE_PLUGIN_DATA:-$HOME/.claude/herdr-rule-reach}
+rr_have jq || exit 0
+session=$(printf '%s' "$payload" | rr_json_get session_id)
+root=${CLAUDE_PLUGIN_DATA:-$HOME/.claude/rule-reach}
 
 # A crashed session leaves its ledger behind; sweep so the root cannot grow
 # without limit. Logs are kept far longer, being the thing worth reading.
@@ -17,6 +17,6 @@ root=${CLAUDE_PLUGIN_DATA:-$HOME/.claude/herdr-rule-reach}
 [ -d "$root/logs" ] && find "$root/logs" -maxdepth 1 -type f -name '*.jsonl' -mtime +30 -delete 2>/dev/null || :
 
 if [ -n "$session" ]; then
-  dir=$(hrr_state_dir "$session" 2>/dev/null) && rm -rf "$dir" 2>/dev/null || :
+  dir=$(rr_state_dir "$session" 2>/dev/null) && rm -rf "$dir" 2>/dev/null || :
 fi
 exit 0

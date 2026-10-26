@@ -19,19 +19,19 @@ set -ef
 . "$(dirname "$0")/common.sh"
 
 payload=$(cat)
-hrr_have jq || exit 0
+rr_have jq || exit 0
 
-session=$(printf '%s' "$payload" | hrr_json_get session_id)
+session=$(printf '%s' "$payload" | rr_json_get session_id)
 cwd=$(printf '%s' "$payload" | jq -r '.cwd // empty')
 cmd=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')
 [ -n "$session" ] && [ -n "$cwd" ] && [ -n "$cmd" ] || exit 0
 
-root=$(hrr_project_root "$cwd") || exit 0
-dir=$(hrr_state_dir "$session") || exit 0
+root=$(rr_project_root "$cwd") || exit 0
+dir=$(rr_state_dir "$session") || exit 0
 ledger="$dir/injected"
 [ -f "$ledger" ] || : > "$ledger"
 
-paths=$(hrr_command_paths "$cmd" "$cwd" "$root")
+paths=$(rr_command_paths "$cmd" "$cwd" "$root")
 [ -n "$paths" ] || exit 0
 
 out=""; count=0; chars=0
@@ -44,14 +44,14 @@ while IFS= read -r rule; do
 
   # No `paths:` means the harness already loads it at session start. Leaving it
   # alone is the whole point - a second copy would be pure waste.
-  ere=$(hrr_rule_ere "$rule")
+  ere=$(rr_rule_ere "$rule")
   [ -n "$ere" ] || continue
   printf '%s\n' "$paths" | grep -Eq "$ere" || continue
 
-  body=$(hrr_rule_body "$rule")
+  body=$(rr_rule_body "$rule")
   [ -n "$body" ] || continue
   chars=$((chars + ${#body}))
-  [ "$chars" -gt "$HRR_MAX_INJECT_CHARS" ] && break
+  [ "$chars" -gt "$RR_MAX_INJECT_CHARS" ] && break
 
   out="$out
 Contents of $rule:
@@ -61,7 +61,7 @@ $body
   printf '%s\n' "$name" >> "$ledger"
   # Written into the same log the InstructionsLoaded hook keeps, with a reason of
   # our own, so one file answers "what reached this session" for both paths.
-  if log=$(hrr_log_file "$session" 2>/dev/null); then
+  if log=$(rr_log_file "$session" 2>/dev/null); then
     jq -nc --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" --arg s "$session" \
            --arg f "$rule" --arg c "$cwd" \
       '{hook_event_name:"BashGlobMatch",load_reason:"bash_glob_match",
@@ -69,7 +69,7 @@ $body
       >> "$log" 2>/dev/null || :
   fi
   count=$((count + 1))
-  [ "$count" -ge "$HRR_MAX_RULES_PER_CALL" ] && break
+  [ "$count" -ge "$RR_MAX_RULES_PER_CALL" ] && break
 done < "$dir/candidates"
 rm -f "$dir/candidates"
 

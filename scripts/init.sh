@@ -7,9 +7,9 @@
 set -e
 . "$(dirname "$0")/common.sh"
 payload=$(cat)
-hrr_have jq || exit 0
-session=$(printf '%s' "$payload" | hrr_json_get session_id)
+rr_have jq || exit 0
+session=$(printf '%s' "$payload" | rr_json_get session_id)
 [ -n "$session" ] || exit 0
-dir=$(hrr_state_dir "$session") || exit 0
+dir=$(rr_state_dir "$session") || exit 0
 : > "$dir/injected"
 exit 0

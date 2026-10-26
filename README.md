@@ -1,4 +1,4 @@
-# herdr-rule-reach
+# rule-reach
 
 Delivers path-scoped `.claude/rules` to sessions that touch files through Bash.
 
@@ -86,14 +86,14 @@ the log rather than being dropped.
 ## Install
 
 ```
-/plugin marketplace add NickDurnev/herdr-rule-reach
-/plugin install herdr-rule-reach
+/plugin marketplace add NickDurnev/rule-reach
+/plugin install rule-reach
 ```
 
 To try it without installing:
 
 ```
-claude --plugin-dir /path/to/herdr-rule-reach
+claude --plugin-dir /path/to/rule-reach
 ```
 
 Requires `jq`, `awk`, `find` and `grep`. No always-on token cost: every component is a
