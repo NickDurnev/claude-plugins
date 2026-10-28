@@ -40,6 +40,11 @@ Result on a live dispatch:
 
 ## Install
 
+    /plugin marketplace add NickDurnev/claude-plugins
+    /plugin install agent-pin@nickdurnev-plugins
+
+To try it without installing:
+
     claude --plugin-dir /path/to/agent-pin
 
 Then put a map at `.claude/agent-pin.json` in the project. See
@@ -63,3 +68,7 @@ The hook also logs each rewrite to
   work falls through to `default`.
 - `default` is a real commitment: every unmatched dispatch becomes that agent.
   Leave it out to pin only what the rules name.
+
+## Tests
+
+    bats tests/

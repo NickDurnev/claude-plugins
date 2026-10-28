@@ -1,0 +1,39 @@
+{
+  "name": "nickdurnev-plugins",
+  "owner": {
+    "name": "Nick Durnev"
+  },
+  "description": "Claude Code plugins that close gaps in how a session reaches its own configuration",
+  "plugins": [
+    {
+      "name": "rule-reach",
+      "source": "./plugins/rule-reach",
+      "description": "Delivers path-scoped .claude/rules to sessions that touch files through Bash, where Claude Code's own trigger never fires.",
+      "version": "0.1.0",
+      "homepage": "https://github.com/NickDurnev/claude-plugins/tree/main/plugins/rule-reach",
+      "license": "MIT",
+      "keywords": [
+        "rules",
+        "context",
+        "hooks",
+        "bash",
+        "glob"
+      ]
+    },
+    {
+      "name": "agent-pin",
+      "source": "./plugins/agent-pin",
+      "description": "Rewrites a general-purpose subagent dispatch to the project's own agent, before the dispatch runs. The choice stops depending on how the model reads a description.",
+      "version": "0.1.0",
+      "homepage": "https://github.com/NickDurnev/claude-plugins/tree/main/plugins/agent-pin",
+      "license": "MIT",
+      "keywords": [
+        "subagents",
+        "dispatch",
+        "hooks",
+        "routing",
+        "agents"
+      ]
+    }
+  ]
+}

@@ -86,8 +86,8 @@ the log rather than being dropped.
 ## Install
 
 ```
-/plugin marketplace add NickDurnev/rule-reach
-/plugin install rule-reach
+/plugin marketplace add NickDurnev/claude-plugins
+/plugin install rule-reach@nickdurnev-plugins
 ```
 
 To try it without installing:
