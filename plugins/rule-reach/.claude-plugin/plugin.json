@@ -1,0 +1,6 @@
+{
+  "name": "rule-reach",
+  "description": "Delivers path-scoped .claude/rules to sessions that touch files through Bash, where Claude Code's own trigger never fires.",
+  "version": "0.1.0",
+  "license": "MIT"
+}
