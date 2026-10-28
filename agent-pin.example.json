@@ -1,0 +1,17 @@
+{
+  "rules": [
+    { "match": "review|diff|pull request|non-negotiable|rubber-stamp",
+      "agent": "aip--projects-pixmoto--pixmoto-reviewer" },
+    { "match": "\\btests?\\b|pytest|coverage|regression|verify|reproduce|qa\\b",
+      "agent": "aip--projects-pixmoto--pixmoto-qa" },
+    { "match": "promote|release|deploy|staging|production",
+      "agent": "aip--projects-pixmoto--pixmoto-delivery" },
+    { "match": "linear|ticket|issue\\b|open a pr|merge\\b",
+      "agent": "aip--projects-pixmoto--pixmoto-integration" },
+    { "match": "logfire|sentry|investigate|prior decision|gather evidence",
+      "agent": "aip--projects-pixmoto--pixmoto-research" },
+    { "match": "\\.tsx|react|next\\.js|component|frontend",
+      "agent": "aip--projects-pixmoto--pixmoto-frontend-engineer" }
+  ],
+  "default": "aip--stacks-fastapi--engineer"
+}
