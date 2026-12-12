@@ -1,6 +1,6 @@
 {
   "name": "agent-pin",
   "description": "Rewrites a general-purpose subagent dispatch to the project's own agent, before the dispatch runs. The choice stops depending on how the model reads a description.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT"
 }
