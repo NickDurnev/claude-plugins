@@ -21,8 +21,9 @@ J
 }
 
 # $1 description, $2 prompt, $3 subagent_type, $4 cwd
+# $3 defaults only when it is absent, so a caller can pass "" on purpose.
 payload() { jq -nc \
-  --arg d "$1" --arg p "${2:-}" --arg s "${3:-general-purpose}" \
+  --arg d "$1" --arg p "${2:-}" --arg s "${3-general-purpose}" \
   --arg c "${4:-$FIX}" \
   '{session_id:"s1",cwd:$c,
     tool_input:{description:$d,prompt:$p,subagent_type:$s}}'; }

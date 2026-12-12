@@ -13,6 +13,42 @@ setup() { SCRIPTS="$BATS_TEST_DIRNAME/../scripts"; setup_fixture; }
   [ -z "$output" ]
 }
 
+@test "a claude dispatch is unrouted too, and is pinned" {
+  run target 'Review the diff on this branch' '' 'claude'
+  [ "$output" = "proj-reviewer" ]
+}
+
+@test "a dispatch naming a built-in that is not a catch-all is left alone" {
+  run pin 'Review the diff' '' 'Explore'
+  [ -z "$output" ]
+}
+
+@test "the map can replace the unrouted set" {
+  jq '.unrouted = ["default-agent"]' "$FIX/.claude/agent-pin.json" > "$FIX/m" \
+    && mv "$FIX/m" "$FIX/.claude/agent-pin.json"
+  run target 'Review the diff' '' 'default-agent'
+  [ "$output" = "proj-reviewer" ]
+}
+
+@test "replacing the unrouted set drops the built-in names" {
+  jq '.unrouted = ["default-agent"]' "$FIX/.claude/agent-pin.json" > "$FIX/m" \
+    && mv "$FIX/m" "$FIX/.claude/agent-pin.json"
+  run pin 'Review the diff' '' 'general-purpose'
+  [ -z "$output" ]
+}
+
+@test "an empty unrouted list turns the hook off" {
+  jq '.unrouted = []' "$FIX/.claude/agent-pin.json" > "$FIX/m" \
+    && mv "$FIX/m" "$FIX/.claude/agent-pin.json"
+  run pin 'Review the diff' '' 'general-purpose'
+  [ -z "$output" ]
+}
+
+@test "a dispatch with no subagent_type is left alone" {
+  run pin 'Review the diff' '' ''
+  [ -z "$output" ]
+}
+
 @test "the first matching rule wins" {
   run target 'Review the tests in this pull request'
   [ "$output" = "proj-reviewer" ]

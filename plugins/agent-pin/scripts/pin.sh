@@ -1,14 +1,20 @@
 #!/bin/sh
 # PreToolUse on a subagent dispatch.
 #
-# Only a `general-purpose` dispatch is touched. An explicit choice - the model's
-# or the user's - is left alone, so this never overrides a decision that was
-# actually made.
+# Only an *unrouted* dispatch is touched - one that names a catch-all agent
+# rather than a chosen one. An explicit choice - the model's or the user's - is
+# left alone, so this never overrides a decision that was actually made.
+#
+# Claude Code has two built-in catch-alls: `general-purpose`, used when
+# subagent_type is omitted, and `claude`, the default in FleetView when no agent
+# name is typed. Both are unrouted. A harness that names its catch-all something
+# else can say so in the map.
 #
 # The map lives in the project, at .claude/agent-pin.json:
 #
 #   { "rules": [ { "match": "review|diff|pull request", "agent": "..." } ],
-#     "default": "..." }
+#     "default": "...",
+#     "unrouted": [ "general-purpose", "claude" ] }
 #
 # `match` is an extended regular expression, tested case-insensitively against
 # the dispatch description and prompt. The first rule that matches wins.
@@ -20,7 +26,7 @@ input=$(cat)
 jq_get() { printf '%s' "$input" | jq -r "$1 // empty" 2>/dev/null; }
 
 subagent=$(jq_get '.tool_input.subagent_type')
-[ "$subagent" = "general-purpose" ] || exit 0
+[ -n "$subagent" ] || exit 0
 
 cwd=$(jq_get '.cwd')
 [ -n "$cwd" ] || cwd=$(pwd)
@@ -35,6 +41,12 @@ done
 
 map="$root/.claude/agent-pin.json"
 [ -f "$map" ] || exit 0
+
+# Which dispatches count as unrouted. The map may override the built-in pair;
+# an empty list turns the hook off for this project.
+unrouted=$(jq -r '(.unrouted // ["general-purpose","claude"]) | join("|")' "$map" 2>/dev/null)
+[ -n "$unrouted" ] || exit 0
+printf '%s' "$subagent" | grep -qxE "$unrouted" || exit 0
 
 haystack=$(jq_get '.tool_input.description')" "$(jq_get '.tool_input.prompt')
 haystack=$(printf '%s' "$haystack" | tr '[:upper:]' '[:lower:]')

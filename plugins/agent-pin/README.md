@@ -1,7 +1,7 @@
 # agent-pin
 
-Rewrites a `general-purpose` subagent dispatch to the project's own agent,
-before the dispatch runs.
+Rewrites an unrouted subagent dispatch to the project's own agent, before the
+dispatch runs.
 
 ## The problem
 
@@ -24,9 +24,9 @@ dispatches still went to `general-purpose`. Wording cannot reach certainty.
 
 One hook, `PreToolUse` on `Task|Agent`:
 
-1. If `subagent_type` is not `general-purpose`, do nothing. An explicit choice -
-   the model's or the user's - is never overridden.
-2. Read `.claude/agent-pin.json` from the project root.
+1. Read `.claude/agent-pin.json` from the project root.
+2. If `subagent_type` is not one of the unrouted names, do nothing. An explicit
+   choice - the model's or the user's - is never overridden.
 3. Match the dispatch description and prompt against the ordered rules. The
    first match wins. If none match, use `default`.
 4. If the project does not install that agent, do nothing. `updatedInput` is
@@ -37,6 +37,30 @@ Result on a live dispatch:
 
     tool_use.subagent_type     general-purpose
     toolUseResult.agentType    aip--projects-pixmoto--pixmoto-reviewer
+
+## Which dispatches count as unrouted
+
+Claude Code has two built-in catch-all agents, and both mean "nobody chose":
+
+| Name | When it is used |
+|---|---|
+| `general-purpose` | When `subagent_type` is omitted |
+| `claude` | The default in FleetView when no agent name is typed |
+
+Both are pinned by default. A dispatch that names anything else - `Explore`,
+`Plan`, one of your own agents - is left alone.
+
+A harness whose catch-all is named something else can say so in the map:
+
+    { "rules": [ ... ], "unrouted": ["general-purpose", "claude", "default-agent"] }
+
+The list replaces the built-in pair rather than extending it, so include the
+built-ins if you still want them. An empty list turns the hook off for that
+project.
+
+A dispatch with no `subagent_type` at all is left alone. The Task tool requires
+the field, so an empty one means the payload is not what this hook expects, and
+rewriting input it cannot read is worse than doing nothing.
 
 ## Install
 
@@ -68,6 +92,8 @@ The hook also logs each rewrite to
   work falls through to `default`.
 - `default` is a real commitment: every unmatched dispatch becomes that agent.
   Leave it out to pin only what the rules name.
+- It is a Claude Code hook. In Codex, OpenCode and Cursor there is no hook, so
+  nothing here applies.
 
 ## Tests
 
