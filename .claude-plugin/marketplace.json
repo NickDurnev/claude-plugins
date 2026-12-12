@@ -23,8 +23,8 @@
     {
       "name": "agent-pin",
       "source": "./plugins/agent-pin",
-      "description": "Rewrites a general-purpose subagent dispatch to the project's own agent, before the dispatch runs. The choice stops depending on how the model reads a description.",
-      "version": "0.1.0",
+      "description": "Rewrites an unrouted subagent dispatch to the project's own agent, before the dispatch runs. The choice stops depending on how the model reads a description.",
+      "version": "0.1.1",
       "homepage": "https://github.com/NickDurnev/claude-plugins/tree/main/plugins/agent-pin",
       "license": "MIT",
       "keywords": [
