@@ -1,3 +1,5 @@
+> **Moved.** This repository now lives at [automazeio/claude-plugins](https://github.com/automazeio/claude-plugins), and the marketplace is renamed to `automaze-plugins`. This copy is archived and no longer updated.
+
 # claude-plugins
 
 Claude Code plugins that close gaps in how a session reaches its own configuration.
